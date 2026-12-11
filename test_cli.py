@@ -121,6 +121,16 @@ class CliTests(unittest.TestCase):
             [{"name": "Ava", "code": "007", "note": "hello; world"}],
         )
 
+    def test_csv_wrong_field_count_after_multiline_record(self):
+        for invalid_row in ("only-one", "1,2,3"):
+            with self.subTest(invalid_row=invalid_row):
+                source = 'id,note\n1,"first line\nsecond line"\n' + invalid_row + '\n'
+                result = cli("csv-to-json", "-", input_text=source)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("line 4", result.stderr)
+                self.assertIn("expected 2", result.stderr)
+
     def test_csv_selects_columns_in_requested_order(self):
         source = "id,name,city\n1,Sam,Pune\n2,Riya,Mumbai\n"
         result = cli(
