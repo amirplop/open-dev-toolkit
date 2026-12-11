@@ -121,6 +121,20 @@ class CliTests(unittest.TestCase):
             [{"name": "Ava", "code": "007", "note": "hello; world"}],
         )
 
+    def test_csv_header_only_produces_empty_array(self):
+        result = cli("csv-to-json", "-", input_text="id,name\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(json.loads(result.stdout), [])
+
+    def test_csv_blank_separator_does_not_add_record(self):
+        result = cli("csv-to-json", "-", input_text="id,name\n1,Ada\n\n2,Lin\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(json.loads(result.stdout), [
+            {"id": "1", "name": "Ada"}, {"id": "2", "name": "Lin"},
+        ])
+
     def test_csv_selects_columns_in_requested_order(self):
         source = "id,name,city\n1,Sam,Pune\n2,Riya,Mumbai\n"
         result = cli(
