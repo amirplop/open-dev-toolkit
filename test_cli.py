@@ -399,7 +399,19 @@ class CliTests(unittest.TestCase):
             for pointer in invalid_pointers:
                 with self.subTest(pointer=pointer):
                     result = cli("json-get", path, pointer)
-                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, "")
+                    self.assertNotIn("Traceback", result.stderr)
+                    if pointer == "/missing":
+                        self.assertIn("Key 'missing' not found", result.stderr)
+                    elif pointer.startswith("/users/") and pointer != "/users/0/name":
+                        self.assertIn("Invalid array index", result.stderr)
+                    elif pointer.startswith("/a~"):
+                        self.assertIn("Invalid escape sequence", result.stderr)
+                    elif pointer == "/users/0/name":
+                        self.assertIn("Cannot traverse into non-container", result.stderr)
+                    else:
+                        self.assertIn("JSON Pointer must start with '/'", result.stderr)
 
 
     def test_jsonl_to_json_valid_input(self):
