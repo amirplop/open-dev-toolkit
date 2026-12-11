@@ -90,6 +90,22 @@ class CliTests(unittest.TestCase):
                     actual = json.dumps(json.loads(result.stdout), separators=(",", ":"))
                     self.assertEqual(actual, expected)
 
+    def test_json_format_file_round_trip_preserves_nested_data(self):
+        document = {
+            "profile": {"name": "José", "city": "東京", "active": True},
+            "items": [1, 2.5, False, None, {"message": "Hello \U0001f30d\nagain"}],
+            "empty": [],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "nested.json"
+            path.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
+            for options in ((), ("--compact",), ("--indent", "4")):
+                with self.subTest(options=options):
+                    result = cli("json-format", path, *options)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stderr, "")
+                    self.assertEqual(json.loads(result.stdout), document)
+
     def test_json_format_rejects_compact_with_indent(self):
         result = cli("json-format", "-", "--compact", "--indent", "2", input_text='{"ok":true}')
         self.assertEqual(result.returncode, 2)
