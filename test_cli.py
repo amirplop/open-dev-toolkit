@@ -416,6 +416,26 @@ class CliTests(unittest.TestCase):
             ],
         )
         
+    def test_jsonl_to_json_reads_utf8_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "records.jsonl"
+            path.write_text('{"name": "café"}\n{"name": "東京"}\n', encoding="utf-8")
+            result = cli("jsonl-to-json", path)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(json.loads(result.stdout), [{"name": "café"}, {"name": "東京"}])
+        self.assertIn("café", result.stdout)
+        self.assertIn("東京", result.stdout)
+
+    def test_jsonl_to_json_reads_blank_only_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "blank.jsonl"
+            path.write_text("\n \n\t\n", encoding="utf-8")
+            result = cli("jsonl-to-json", path)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(result.stdout, "[]\n")
+
     def test_jsonl_to_json_malformed_input(self):
         source = '{"id": 1}\n{"id": }\n{"id": 3}\n'
         result = cli("jsonl-to-json", "-", input_text=source)
