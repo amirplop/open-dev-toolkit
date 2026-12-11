@@ -80,7 +80,15 @@ def convert_csv(args):
 def hash_file(args):
     with Path(args.file).open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256")
+    if args.expect is not None and digest.hexdigest() != args.expect:
+        raise ValueError(f"SHA-256 mismatch: expected {args.expect}, got {digest.hexdigest()}")
     print(digest.hexdigest())
+
+
+def expected_sha256(value):
+    if re.fullmatch(r"[0-9a-fA-F]{64}", value) is None:
+        raise argparse.ArgumentTypeError("expected SHA-256 must be exactly 64 hexadecimal characters")
+    return value.lower()
 
 
 def count_text(args):
@@ -210,6 +218,10 @@ def build_parser():
         description="Print the hexadecimal SHA-256 digest of a file.",
     )
     hash_command.add_argument("file", metavar="FILE", help="path to the file to read as bytes")
+    hash_command.add_argument(
+        "--expect", metavar="HEX", type=expected_sha256,
+        help="verify against a 64-character SHA-256 digest",
+    )
     hash_command.set_defaults(run=hash_file)
 
     stats_command = commands.add_parser(

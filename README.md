@@ -59,6 +59,12 @@ Pass `--sort-keys` to `json-format` to sort object keys, including nested keys, 
 
 Commands print to standard output. Redirect output to a separate file when you want to keep the result. Exit codes are 0 for success, 1 for input or processing errors, and 2 for invalid command arguments. For malformed CSV quoting, `csv-to-json` reports the last physical line read on standard error.
 
+For scripted checksum verification, add `--expect HEX` to `sha256`, replacing
+`HEX` with the publisher's full 64-character digest. Uppercase and lowercase
+hexadecimal are accepted. A match prints the digest and exits 0; a mismatch
+reports an error on stderr, leaves stdout empty and exits 1. Invalid digest
+arguments produce a usage error (exit 2). Without `--expect`, output is unchanged.
+
 ## CSV to JSON example
 
 Save this sample as `records.csv`.

@@ -226,6 +226,28 @@ class CliTests(unittest.TestCase):
                 self.assertIn("nonblank names", result.stderr)
 
 
+    def test_sha256_expected_digest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "sample.bin"
+            path.write_bytes(b"sample")
+            expected = hashlib.sha256(b"sample").hexdigest()
+            for value in (expected, expected.upper()):
+                with self.subTest(value=value):
+                    result = cli("sha256", path, "--expect", value)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout.strip(), expected)
+                    self.assertEqual(result.stderr, "")
+            result = cli("sha256", path, "--expect", "0" * 64)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stdout, "")
+            self.assertIn("SHA-256 mismatch", result.stderr)
+            for value in ("", "0" * 63, "0" * 65, "g" * 64):
+                with self.subTest(value=value):
+                    result = cli("sha256", path, "--expect", value)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("64 hexadecimal characters", result.stderr)
+
     def test_sha256_matches_known_digest(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "sample bytes.txt"
