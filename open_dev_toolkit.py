@@ -144,6 +144,10 @@ def extract_json_pointer(args):
         else:
             raise ValueError(f"Cannot traverse into non-container type at '{part}'")
     print(json.dumps(document, indent=2))
+def reject_json_constant(token):
+    raise ValueError(f"Nonstandard JSON number: {token}")
+
+
 def convert_jsonl_to_json(args):
     records = []
     with text_input(args.file) as stream:
@@ -152,9 +156,9 @@ def convert_jsonl_to_json(args):
             if not line:
                 continue
             try:
-                record = json.loads(line)
+                record = json.loads(line, parse_constant=reject_json_constant)
                 records.append(record)
-            except json.JSONDecodeError as error:
+            except ValueError as error:
                 print(f"JSON parse error on line {line_number}: {error}", file=sys.stderr)
                 sys.exit(1)
     print(json.dumps(records, indent=2, ensure_ascii=False))

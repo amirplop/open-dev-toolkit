@@ -416,6 +416,17 @@ class CliTests(unittest.TestCase):
             ],
         )
         
+    def test_jsonl_to_json_rejects_nonstandard_numbers(self):
+        for token in ("NaN", "Infinity", "-Infinity"):
+            for record in (token, '{"value": ' + token + '}', '[' + token + ']'):
+                with self.subTest(record=record):
+                    result = cli("jsonl-to-json", "-", input_text='{"ok": true}\n\n' + record + '\n')
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("line 3", result.stderr)
+                    self.assertIn(token, result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+
     def test_jsonl_to_json_malformed_input(self):
         source = '{"id": 1}\n{"id": }\n{"id": 3}\n'
         result = cli("jsonl-to-json", "-", input_text=source)
