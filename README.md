@@ -112,6 +112,32 @@ CR: 1
 The command reads the file as bytes and leaves it unchanged. Each CRLF
 sequence counts once in the CRLF total. LF and CR count standalone endings.
 
+## Verify a download checksum
+
+Get the expected SHA-256 digest from the publisher's trusted release page.
+Hash the downloaded file with `python -m open_dev_toolkit sha256 release.zip`
+and compare all 64 hexadecimal characters with that expected digest. A mismatch
+means the file does not match the published checksum; download it again and
+check the source before using it. A checksum is useful only when you trust the
+source of the expected value.
+
+For a reproducible local example, create a file containing `hello` followed by
+one LF byte. These commands work in Bash and PowerShell:
+
+```sh
+python -c "from pathlib import Path; Path('checksum-sample.txt').write_bytes(b'hello\n')"
+python -m open_dev_toolkit sha256 checksum-sample.txt
+```
+
+Expected output:
+
+```text
+5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03
+```
+
+Compare the complete output with the digest above. This sample demonstrates
+the comparison; use the publisher's digest for an actual download.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to pick a starter issue, run the tests, and open a pull request from your fork.
