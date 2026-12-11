@@ -226,6 +226,16 @@ class CliTests(unittest.TestCase):
                 self.assertIn("nonblank names", result.stderr)
 
 
+    def test_sha256_hashes_binary_stdin(self):
+        data = b"zero\x00non-ascii\xff\r\n"
+        result = subprocess.run(
+            [sys.executable, "-m", "open_dev_toolkit", "sha256", "-"],
+            cwd=ROOT, input=data, capture_output=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, b"")
+        self.assertEqual(result.stdout.decode().strip(), hashlib.sha256(data).hexdigest())
+
     def test_sha256_matches_known_digest(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "sample bytes.txt"

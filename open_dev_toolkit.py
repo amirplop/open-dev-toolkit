@@ -78,7 +78,8 @@ def convert_csv(args):
 
 
 def hash_file(args):
-    with Path(args.file).open("rb") as stream:
+    source = nullcontext(sys.stdin.buffer) if args.file == "-" else Path(args.file).open("rb")
+    with source as stream:
         digest = hashlib.file_digest(stream, "sha256")
     print(digest.hexdigest())
 
@@ -209,7 +210,7 @@ def build_parser():
         help="print the SHA-256 digest of a file",
         description="Print the hexadecimal SHA-256 digest of a file.",
     )
-    hash_command.add_argument("file", metavar="FILE", help="path to the file to read as bytes")
+    hash_command.add_argument("file", metavar="FILE", help="path to the file to read as bytes, or - for binary stdin")
     hash_command.set_defaults(run=hash_file)
 
     stats_command = commands.add_parser(
