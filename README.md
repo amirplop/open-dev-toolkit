@@ -59,6 +59,36 @@ Pass `--sort-keys` to `json-format` to sort object keys, including nested keys, 
 
 Commands print to standard output. Redirect output to a separate file when you want to keep the result. Exit codes are 0 for success, 1 for input or processing errors, and 2 for invalid command arguments. For malformed CSV quoting, `csv-to-json` reports the last physical line read on standard error.
 
+## Find a JSON syntax error
+
+JSON does not allow a trailing comma after the last object property. Save this
+invalid example as `broken.json`:
+
+```text
+{
+  "name": "Ada",
+}
+```
+
+Run the formatter from the repository root:
+
+```sh
+python -m open_dev_toolkit json-format broken.json
+```
+
+The command exits with code 1, leaves standard output empty, and reports this
+error on standard error (wording can vary with the Python version):
+
+```text
+json-format: Illegal trailing comma before end of object: line 2 column 16 (char 17)
+```
+
+Line and column numbers start at 1. Here, line 2, column 16 is the comma after
+`"Ada"`. Remove it and rerun the same command to get valid, formatted JSON.
+Some Python versions instead report an expected property name at the closing
+`}` on line 3, column 1: the comma made the parser expect another property.
+An error location shows where parsing stopped, so also check the preceding line.
+
 ## CSV to JSON example
 
 Save this sample as `records.csv`.
