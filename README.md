@@ -94,6 +94,39 @@ To export selected columns, repeat `--column` in the order you want. For the sam
 python -m open_dev_toolkit csv-to-json records.csv --column note --column id
 ```
 
+## TSV to JSON example
+
+Save this UTF-8 sample as `records.tsv`, with a literal tab between each pair
+of fields:
+
+```text
+id	name
+007	Ada
+```
+
+In **Bash**, use ANSI-C quoting to pass one tab character as the delimiter:
+
+```bash
+python -m open_dev_toolkit csv-to-json records.tsv --delimiter $'\t'
+```
+
+In **PowerShell**, use a backtick escape inside double quotes:
+
+```powershell
+python -m open_dev_toolkit csv-to-json records.tsv --delimiter "`t"
+```
+
+Both commands produce the same JSON. As with CSV, cell values remain strings:
+
+```json
+[
+  {
+    "id": "007",
+    "name": "Ada"
+  }
+]
+```
+
 ## Line endings example
 
 Create a sample file with mixed line endings and inspect it.
