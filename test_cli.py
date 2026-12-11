@@ -266,6 +266,30 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "Lines: 2\nWords: 3\nCharacters: 14\n")
 
+    def test_text_stats_json_output(self):
+        for source, expected in (
+            ("café\nchat noir", {"lines": 2, "words": 3, "characters": 14}),
+            ("", {"lines": 0, "words": 0, "characters": 0}),
+        ):
+            with self.subTest(source=source):
+                result = cli("text-stats", "-", "--json", input_text=source)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stderr, "")
+                counts = json.loads(result.stdout)
+                self.assertEqual(counts, expected)
+                self.assertTrue(all(type(value) is int for value in counts.values()))
+
+    def test_text_stats_json_normalizes_crlf_in_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "windows.txt"
+            path.write_bytes(b"alpha beta\r\n\r\ngamma")
+            result = cli("text-stats", path, "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(
+            json.loads(result.stdout), {"lines": 3, "words": 3, "characters": 17}
+        )
+
     def test_text_stats_normalizes_crlf_in_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "windows.txt"

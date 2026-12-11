@@ -55,6 +55,11 @@ py -3 -m unittest -v
 
 `json-format`, `csv-to-json`, and `text-stats` read UTF-8 text. Pass `-` as the filename to read from standard input. A UTF-8 byte-order mark at the start of a CSV file is accepted and dropped. Text counts include whitespace and normalize CRLF and CR line endings when reading files.
 
+For script-friendly text counts, run `python -m open_dev_toolkit text-stats notes.txt --json`.
+This prints a JSON object with integer `lines`, `words`, and `characters` fields.
+Use `-` instead of `notes.txt` to read standard input. Without `--json`, the
+existing three-line `Lines:`, `Words:`, and `Characters:` output is unchanged.
+
 Pass `--sort-keys` to `json-format` to sort object keys, including nested keys, in either output style. Without the flag, object keys keep their input order. Array elements always keep their input order.
 
 Commands print to standard output. Redirect output to a separate file when you want to keep the result. Exit codes are 0 for success, 1 for input or processing errors, and 2 for invalid command arguments. For malformed CSV quoting, `csv-to-json` reports the last physical line read on standard error.
